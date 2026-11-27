@@ -777,7 +777,7 @@ app.post('/account/galleries/:id/restore-sales', required, (req, res) => {
     if (!listing || !galleryListingIds.has(listingId)) return res.status(400).json({ error: 'Every selected item must belong to this gallery.' });
     if (['sold', 'traded', 'pending_delivery'].includes(listing.status)) return res.status(400).json({ error: `“${listing.title}” cannot be put back on sale while its current order or trade is still open.` });
     const suppliedPrice = entry?.price === '' || entry?.price === undefined ? Number(listing.price) : Number(entry.price);
-    if (!Number.isFinite(suppliedPrice) || suppliedPrice < 150) return res.status(400).json({ error: `Set a sale price of at least $150 for “${listing.title}”.` });
+    if (!Number.isFinite(suppliedPrice) || suppliedPrice < 15) return res.status(400).json({ error: `Set a sale price of at least $15 for “${listing.title}”.` });
     listing.postType = 'sale';
     listing.price = Math.round(suppliedPrice * 100) / 100;
     if (listing.status === 'archived' && Number(listing.stockRemaining ?? listing.stockQuantity ?? 1) > 0) {
@@ -989,7 +989,7 @@ app.post('/listing', required, (req, res) => {
   if (listingKind === 'factory_stock' && postType !== 'sale') return res.status(400).json({ error: 'Factory stock products must be listed for sale.' });
   if (postType === 'showcase' && listingMode !== 'marketplace') return res.status(400).json({ error: 'Collection posts cannot be auction listings.' });
   const salePrice = Number(price);
-  if (postType === 'sale' && listingMode !== 'auction_only' && (!Number.isFinite(salePrice) || salePrice < 150)) return res.status(400).json({ error: 'Listings for sale must be priced at $150 or more.' });
+  if (postType === 'sale' && listingMode !== 'auction_only' && (!Number.isFinite(salePrice) || salePrice < 15)) return res.status(400).json({ error: 'Listings for sale must be priced at $15 or more.' });
   const quantity = Math.floor(Number(stockQuantity));
   if (!Number.isInteger(quantity) || quantity < 1 || quantity > 10000) return res.status(400).json({ error: 'Stock quantity must be a whole number between 1 and 10,000.' });
   if (!['one_off', 'factory_stock'].includes(listingKind)) return res.status(400).json({ error: 'Choose a valid listing inventory type.' });
@@ -998,7 +998,7 @@ app.post('/listing', required, (req, res) => {
   if (listingMode !== 'marketplace' && quantity !== 1) return res.status(400).json({ error: 'Auction listings must have a stock quantity of 1.' });
   const auctionHours = Math.min(720, Math.max(1, Number(auctionDurationHours) || 72));
   const startingBid = Number(auctionStartPrice);
-  if (listingMode !== 'marketplace' && (!Number.isFinite(startingBid) || startingBid < 150)) return res.status(400).json({ error: 'Auction starting bids must be at least $150.' });
+  if (listingMode !== 'marketplace' && (!Number.isFinite(startingBid) || startingBid < 15)) return res.status(400).json({ error: 'Auction starting bids must be at least $15.' });
   let coordinates = null;
   if (locationCoordinates !== null && locationCoordinates !== undefined) {
     const lat = Number(locationCoordinates.lat); const lng = Number(locationCoordinates.lng);
@@ -1139,7 +1139,7 @@ app.put('/listing/:id', required, (req, res) => {
   }
   if (req.body.auctionStartPrice !== undefined && listing.postType !== 'showcase' && listing.listingMode !== 'marketplace') {
     const start = Number(req.body.auctionStartPrice);
-    if (!Number.isFinite(start) || start < 150) return res.status(400).json({ error: 'Auction starting bids must be at least $150.' });
+    if (!Number.isFinite(start) || start < 15) return res.status(400).json({ error: 'Auction starting bids must be at least $15.' });
     listing.auctionStartPrice = Math.round(start * 100) / 100;
   }
   if (req.body.auctionDurationHours !== undefined && listing.postType !== 'showcase' && listing.listingMode !== 'marketplace') {
@@ -1165,7 +1165,7 @@ app.put('/listing/:id', required, (req, res) => {
   if (listing.listingKind === 'factory_stock' && listing.listingMode !== 'marketplace') return res.status(400).json({ error: 'Factory stock products cannot be auction listings.' });
   if (req.body.status !== undefined && !['active', 'archived'].includes(req.body.status)) return res.status(400).json({ error: 'Listings can only be set to active or archived here.' });
   if (req.body.condition !== undefined && !listingConditions.has(String(req.body.condition))) return res.status(400).json({ error: 'Choose a valid item condition.' });
-  if (req.body.price !== undefined && listing.postType !== 'showcase' && (!Number.isFinite(Number(req.body.price)) || Number(req.body.price) < 150)) return res.status(400).json({ error: 'Listings for sale must be priced at $150 or more.' });
+  if (req.body.price !== undefined && listing.postType !== 'showcase' && (!Number.isFinite(Number(req.body.price)) || Number(req.body.price) < 15)) return res.status(400).json({ error: 'Listings for sale must be priced at $15 or more.' });
   const priorPrice = listing.price;
   ['title', 'description', 'category', 'condition', 'tags', 'price', 'tradeOffer', 'images', 'videos', 'status'].forEach(key => {
     if (req.body[key] !== undefined) listing[key] = req.body[key];
@@ -1204,7 +1204,7 @@ app.post('/listing/:id/move-to-auction', required, (req, res) => {
   if (listing.postType === 'showcase') return res.status(400).json({ error: 'Showcase posts cannot be moved to auction.' });
   if (Number(listing.stockRemaining ?? listing.stockQuantity ?? 1) !== 1) return res.status(400).json({ error: 'Auctions require exactly one item in stock.' });
   const startingBid = Number(req.body.auctionStartPrice ?? listing.price);
-  if (!Number.isFinite(startingBid) || startingBid < 150) return res.status(400).json({ error: 'Auction starting bids must be at least $150.' });
+  if (!Number.isFinite(startingBid) || startingBid < 15) return res.status(400).json({ error: 'Auction starting bids must be at least $15.' });
   const auctionHours = Math.min(720, Math.max(1, Number(req.body.auctionDurationHours) || 72));
   listing.listingMode = 'auction_only';
   listing.auctionStartPrice = Math.round(startingBid * 100) / 100;
