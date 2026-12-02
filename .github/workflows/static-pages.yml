@@ -2,7 +2,7 @@ name: Publish temporary static site
 on:
   push:
     branches: [main]
-    paths: [static-site/**, public/logo-three-cards.png, .github/workflows/static-pages.yml]
+    paths: [static-site/**, public/logo-three-cards.png, public/puppy-jump-sunset-clouds.png, .github/workflows/static-pages.yml]
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,7 +20,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Prepare public assets
-        run: cp public/logo-three-cards.png static-site/logo-three-cards.png
+        run: |
+          cp public/logo-three-cards.png static-site/logo-three-cards.png
+          cp public/puppy-jump-sunset-clouds.png static-site/puppy-jump-sunset-clouds.png
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
